@@ -1,0 +1,50 @@
+name: aws-bench
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        required: true
+        type: string
+      cacheurl:
+        required: false
+        type: string
+        default: ""
+      mode:
+        required: false
+        type: string
+        default: "full"
+jobs:
+  bench:
+    name: aws ${{ inputs.runner }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    env:
+      BENCH_ONLY: cpu_single,cpu_multi,compile_redis
+    steps:
+      - name: boot
+        run: |
+          echo "BENCH uptime_s=$(cut -d' ' -f1 /proc/uptime)"
+          systemd-analyze || true
+          sudo journalctl -k --no-pager | grep AWSBENCH || true
+          T=$(curl -s -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')
+          echo "BENCH itype=$(curl -s -H "X-aws-ec2-metadata-token: $T" http://169.254.169.254/latest/meta-data/instance-type)"
+          echo "BENCH lifecycle=$(curl -s -H "X-aws-ec2-metadata-token: $T" http://169.254.169.254/latest/meta-data/instance-life-cycle)"
+      - uses: actions/checkout@v4
+        if: inputs.mode == 'full'
+      - name: s3 cache restore
+        if: inputs.mode == 'full' && inputs.cacheurl != ''
+        run: |
+          s=$(date +%s.%N); curl -sf -o /tmp/c.bin "${{ inputs.cacheurl }}"; e=$(date +%s.%N)
+          echo "BENCH s3_get_s=$(awk -v a=$s -v b=$e 'BEGIN{printf "%.2f", b-a}') bytes=$(stat -c %s /tmp/c.bin)"
+          s=$(date +%s.%N); mkdir -p /tmp/x && tar -xf /tmp/c.bin -C /tmp/x 2>/dev/null || true; rm -f /tmp/c.bin
+      - name: lr
+        if: inputs.mode == 'full'
+        run: bash bench/lr-bench.sh | tee lr.log
+      - name: redis
+        if: inputs.mode == 'full'
+        run: |
+          python3 bench/run.py --output "$RUNNER_TEMP/result.json" > rb.log 2>&1 || { tail -40 rb.log; exit 1; }
+          python3 -c "import json,os;d=json.load(open(os.environ['RUNNER_TEMP']+'/result.json'));b=d['benchmarks'];print('RB_REDIS',b.get('compile_redis',{}).get('seconds'),'CPU1',b.get('cpu_single',{}).get('events_per_second'),'CPUN',b.get('cpu_multi',{}).get('events_per_second'))"
+      - name: clean
+        if: always()
+        run: docker system prune -af >/dev/null 2>&1 || true
