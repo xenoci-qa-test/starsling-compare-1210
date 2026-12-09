@@ -1,0 +1,36 @@
+.github/workflows/gh.yml
+  h_e90f0321dd544b 1-40
+.github/workflows/ss.yml
+  h_e90f0321dd544b 1-40
+.gitignore
+  h_e90f0321dd544b 1-2
+Dockerfile
+  h_e90f0321dd544b 1-8
+README.md
+  h_e90f0321dd544b 1
+package-lock.json
+  h_e90f0321dd544b 1-3045
+package.json
+  h_e90f0321dd544b 1-16
+rust/Cargo.lock
+  h_e90f0321dd544b 1-1481
+rust/Cargo.toml
+  h_e90f0321dd544b 1-11
+rust/src/main.rs
+  h_e90f0321dd544b 1-21
+src/sum.js
+  h_e90f0321dd544b 1-2
+test/sum.test.js
+  h_e90f0321dd544b 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "87ffddf8aa1d4c851dfbdecfd73888f8607d6011",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
