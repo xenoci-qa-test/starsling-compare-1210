@@ -1,8 +1,6 @@
 name: gh-ubuntu-latest
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 jobs:
   node:
     runs-on: ubuntu-latest

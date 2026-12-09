@@ -1,0 +1,28 @@
+name: rb-redis
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        required: true
+        type: string
+      rep:
+        required: true
+        type: string
+jobs:
+  bench:
+    name: rb ${{ inputs.runner }} (${{ inputs.rep }})
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    env:
+      BENCH_ONLY: cpu_single,cpu_multi,compile_redis
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python bench/run.py --output "$RUNNER_TEMP/result.json"
+      - run: python -c "import json,os;d=json.load(open(os.environ['RUNNER_TEMP']+'/result.json'));b=d['benchmarks'];print('RB_REDIS',b.get('compile_redis',{}).get('seconds'),'CPU1',b.get('cpu_single',{}).get('events_per_second'),'CPUN',b.get('cpu_multi',{}).get('events_per_second'),'MODEL',d['system'].get('cpu',{}).get('model') if isinstance(d['system'].get('cpu'),dict) else d['system'].get('cpu_model'))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rb-${{ inputs.rep }}
+          path: ${{ runner.temp }}/result.json

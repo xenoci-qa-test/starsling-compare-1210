@@ -1,8 +1,6 @@
 name: starsling-ubuntu-2404
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 jobs:
   node:
     runs-on: starsling-ubuntu-24.04
