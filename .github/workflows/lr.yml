@@ -1,0 +1,20 @@
+name: lr-bench
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        required: true
+        type: string
+      rep:
+        required: true
+        type: string
+jobs:
+  bench:
+    name: lr ${{ inputs.runner }} (${{ inputs.rep }})
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: bench
+        run: bash bench/lr-bench.sh | tee bench.log
+      - name: summary
+        run: grep '^BENCH' bench.log >> "$GITHUB_STEP_SUMMARY"
