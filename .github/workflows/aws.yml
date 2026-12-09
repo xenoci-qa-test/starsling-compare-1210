@@ -35,9 +35,11 @@ jobs:
       - name: s3 cache restore
         if: inputs.mode == 'full' && inputs.cacheurl != ''
         run: |
-          s=$(date +%s.%N); curl -sf -o /tmp/c.bin "${{ inputs.cacheurl }}"; e=$(date +%s.%N)
-          echo "BENCH s3_get_s=$(awk -v a=$s -v b=$e 'BEGIN{printf "%.2f", b-a}') bytes=$(stat -c %s /tmp/c.bin)"
-          s=$(date +%s.%N); mkdir -p /tmp/x && tar -xf /tmp/c.bin -C /tmp/x 2>/dev/null || true; rm -f /tmp/c.bin
+          for i in 1 2 3 4 5; do
+            s=$(date +%s.%N); curl -sf -o /tmp/c.bin "${{ inputs.cacheurl }}"; e=$(date +%s.%N)
+            echo "BENCH s3_get_s=$(awk -v a=$s -v b=$e 'BEGIN{printf "%.2f", b-a}') bytes=$(stat -c %s /tmp/c.bin)"
+            rm -f /tmp/c.bin
+          done
       - name: lr
         if: inputs.mode == 'full'
         run: |
