@@ -1,0 +1,20 @@
+.github/workflows/rb.yml
+  h_e90f0321dd544b 1-28
+.github/workflows/xc.yml
+  h_e90f0321dd544b 1-38
+bench/VERSION
+  h_e90f0321dd544b 1
+bench/run.py
+  h_e90f0321dd544b 1-661
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ff40d5e764f0bf6f344004cc73cbcebafed9b842",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
