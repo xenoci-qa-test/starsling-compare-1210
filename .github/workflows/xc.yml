@@ -1,6 +1,10 @@
 name: xenoci-ubuntu-2404
 on:
   workflow_dispatch:
+    inputs:
+      salt:
+        required: true
+        type: string
 jobs:
   node:
     runs-on: xenoci-2vcpu-ubuntu-2404
@@ -9,7 +13,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-xc-${{ inputs.salt }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
       - run: npm test
   rust:
@@ -22,7 +29,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             rust/target
-          key: cargo-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock') }}
+          key: cargo-xc-${{ inputs.salt }}-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock') }}
       - run: cargo build --release
         working-directory: rust
   docker:
@@ -34,5 +41,5 @@ jobs:
         with:
           context: .
           push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=xc-${{ inputs.salt }}
+          cache-to: type=gha,mode=max,scope=xc-${{ inputs.salt }}
