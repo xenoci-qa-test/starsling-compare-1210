@@ -25,6 +25,7 @@ jobs:
         run: |
           echo "BENCH uptime_s=$(cut -d' ' -f1 /proc/uptime)"
           systemd-analyze || true
+          systemd-analyze blame 2>/dev/null | head -8 | sed 's/^/BLAME /' || true
           sudo journalctl -k --no-pager | grep AWSBENCH || true
           T=$(curl -s -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')
           echo "BENCH itype=$(curl -s -H "X-aws-ec2-metadata-token: $T" http://169.254.169.254/latest/meta-data/instance-type)"
@@ -39,7 +40,9 @@ jobs:
           s=$(date +%s.%N); mkdir -p /tmp/x && tar -xf /tmp/c.bin -C /tmp/x 2>/dev/null || true; rm -f /tmp/c.bin
       - name: lr
         if: inputs.mode == 'full'
-        run: bash bench/lr-bench.sh | tee lr.log
+        run: |
+          sed 's/| head -10$/| head -10 || true/' bench/lr-bench.sh > "$RUNNER_TEMP/lr.sh"
+          bash "$RUNNER_TEMP/lr.sh" | tee lr.log
       - name: redis
         if: inputs.mode == 'full'
         run: |
